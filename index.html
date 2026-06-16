@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 Instagram Roast Battle</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0a0a; color: #fff; min-height: 100vh; }
+
+  .hero { text-align: center; padding: 3rem 1rem 2rem; background: linear-gradient(180deg, #1a0a00 0%, #0a0a0a 100%); }
+  .hero h1 { font-size: 2.8rem; font-weight: 700; }
+  .hero h1 span { color: #ff6b35; }
+  .hero p { color: #888; margin-top: 8px; font-size: 1rem; }
+  .powered { font-size: 0.75rem; color: #444; margin-top: 6px; }
+  .powered span { color: #ff6b35; }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 0 1rem 4rem; }
+
+  .search-card { background: #161616; border: 1px solid #2a2a2a; border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .search-card h2 { font-size: 0.9rem; color: #666; margin-bottom: 12px; font-weight: 400; }
+  .search-row { display: flex; gap: 10px; }
+  .search-row input { flex: 1; background: #0a0a0a; border: 1px solid #333; border-radius: 10px; padding: 12px 16px; color: #fff; font-size: 1rem; outline: none; }
+  .search-row input:focus { border-color: #ff6b35; }
+  .search-row input::placeholder { color: #444; }
+
+  .btn { padding: 12px 20px; border-radius: 10px; border: none; font-size: 0.95rem; cursor: pointer; font-weight: 600; transition: all 0.15s; white-space: nowrap; }
+  .btn-fire { background: #ff6b35; color: #fff; }
+  .btn-fire:hover { background: #e55a25; transform: scale(1.02); }
+  .btn-fire:disabled { background: #5a2a15; color: #666; cursor: not-allowed; transform: none; }
+  .btn-outline { background: transparent; color: #888; border: 1px solid #333; }
+  .btn-outline:hover { background: #1a1a1a; color: #fff; }
+
+  .error { color: #ff4444; font-size: 0.85rem; padding: 8px 0; display: none; }
+
+  .profile-card { background: #161616; border: 1px solid #2a2a2a; border-radius: 16px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; display: none; }
+  .profile-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .avatar { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #ff6b35, #ff3b7a); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 700; flex-shrink: 0; }
+  .profile-info h3 { font-size: 1.1rem; font-weight: 600; }
+  .profile-info p { font-size: 0.85rem; color: #666; margin-top: 2px; }
+  .stats { display: flex; gap: 24px; padding: 12px 0; border-top: 1px solid #222; border-bottom: 1px solid #222; margin-bottom: 12px; }
+  .stat { text-align: center; }
+  .stat-val { font-size: 1.1rem; font-weight: 700; color: #ff6b35; }
+  .stat-label { font-size: 0.72rem; color: #555; margin-top: 2px; }
+  .bio-text { font-size: 0.875rem; color: #aaa; line-height: 1.6; margin-bottom: 10px; }
+  .hashtags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tag { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 20px; padding: 3px 10px; font-size: 0.72rem; color: #777; }
+  .profile-actions { display: flex; gap: 8px; }
+
+  .battle-zone { background: #161616; border: 1px solid #2a2a2a; border-radius: 16px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; display: none; }
+  .score-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #0f0f0f; border-radius: 10px; margin-bottom: 1rem; border: 1px solid #222; }
+  .score-item { text-align: center; }
+  .s-label { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 0.06em; }
+  .s-val { font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
+  .s-val.you { color: #ff6b35; }
+  .s-val.ai { color: #a78bfa; }
+  .vs-center { text-align: center; }
+  .vs-txt { font-size: 0.75rem; color: #444; }
+  .round-pill { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 20px; padding: 4px 12px; font-size: 11px; color: #777; margin-top: 4px; display: inline-block; }
+
+  .messages { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1rem; }
+  .msg { display: flex; gap: 10px; align-items: flex-start; animation: slideIn 0.3s ease; }
+  .msg.user { flex-direction: row-reverse; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .msg-avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; background: #1e1e1e; border: 1px solid #2a2a2a; }
+  .bubble { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 0.9rem; line-height: 1.65; }
+  .msg.user .bubble { background: #ff6b35; color: #fff; border-bottom-right-radius: 4px; }
+  .msg.ai .bubble { background: #1a1a1a; color: #ddd; border: 1px solid #2a2a2a; border-bottom-left-radius: 4px; }
+  .msg.system .bubble { background: #111; color: #666; border: 1px dashed #222; font-size: 0.8rem; font-style: italic; border-radius: 8px; }
+  .msg.system { justify-content: center; }
+
+  .typing-dots { display: flex; gap: 5px; align-items: center; padding: 3px 0; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #555; animation: blink 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0.25} 40%{opacity:1} }
+
+  .vote-section { text-align: center; padding: 14px 0 4px; display: none; border-top: 1px solid #1e1e1e; margin-top: 4px; }
+  .vote-section p { font-size: 0.8rem; color: #666; margin-bottom: 10px; }
+  .vote-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .vote-btn { padding: 8px 16px; border-radius: 20px; border: 1px solid #2a2a2a; background: #111; color: #888; cursor: pointer; font-size: 0.82rem; transition: all 0.15s; font-family: inherit; }
+  .vote-btn:hover { background: #1a1a1a; color: #fff; border-color: #444; }
+  .vote-btn.win { border-color: #1D9E75; color: #1D9E75; }
+  .vote-btn.win:hover { background: #0a1f17; }
+  .vote-btn.lose { border-color: #ff6b35; color: #ff6b35; }
+  .vote-btn.lose:hover { background: #1f0f07; }
+
+  .input-section { display: none; padding-top: 12px; border-top: 1px solid #1e1e1e; margin-top: 4px; }
+  .input-label { font-size: 0.78rem; color: #555; margin-bottom: 8px; }
+  .input-row { display: flex; gap: 8px; }
+  .input-row textarea { flex: 1; background: #0f0f0f; border: 1px solid #2a2a2a; border-radius: 10px; padding: 10px 14px; color: #fff; font-size: 0.9rem; font-family: inherit; resize: none; outline: none; min-height: 50px; line-height: 1.5; }
+  .input-row textarea:focus { border-color: #ff6b35; }
+  .input-row textarea::placeholder { color: #444; }
+
+  .winner-banner { background: #161616; border: 1px solid #2a2a2a; border-radius: 16px; padding: 2.5rem 1.5rem; text-align: center; display: none; margin-bottom: 1.5rem; }
+  .trophy-big { font-size: 3.5rem; }
+  .winner-banner h2 { font-size: 1.5rem; font-weight: 700; margin-top: 12px; }
+  .winner-banner .sub { color: #777; margin-top: 6px; font-size: 0.9rem; line-height: 1.5; }
+  .final-score { display: flex; justify-content: center; gap: 40px; margin: 20px 0; }
+  .fs { text-align: center; }
+  .fs-val { font-size: 2.5rem; font-weight: 700; }
+  .fs-label { font-size: 0.75rem; color: #555; margin-top: 4px; }
+  .winner-actions { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🔥 Instagram <span>Roast Battle</span></h1>
+  <p>Enter any public Instagram username — AI reads their whole profile and roasts them live.</p>
+  <p class="powered">Powered by <span>Groq AI</span> + Instaloader</p>
+</div>
+
+<div class="container">
+
+  <div class="search-card">
+    <h2>Enter a public Instagram username to roast</h2>
+    <div class="search-row">
+      <input type="text" id="username-input" placeholder="@username" autocomplete="off" />
+      <button class="btn btn-fire" id="scrape-btn" onclick="scrapeProfile()">Load Profile</button>
+    </div>
+    <div class="error" id="scrape-error"></div>
+  </div>
+
+  <div class="profile-card" id="profile-card">
+    <div class="profile-header">
+      <div class="avatar" id="avatar-initials">?</div>
+      <div class="profile-info">
+        <h3 id="profile-name">—</h3>
+        <p id="profile-username">@—</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val" id="stat-followers">—</div><div class="stat-label">Followers</div></div>
+      <div class="stat"><div class="stat-val" id="stat-following">—</div><div class="stat-label">Following</div></div>
+      <div class="stat"><div class="stat-val" id="stat-posts">—</div><div class="stat-label">Posts</div></div>
+    </div>
+    <div class="bio-text" id="bio-text"></div>
+    <div class="hashtags" id="hashtags-zone"></div>
+    <div class="profile-actions">
+      <button class="btn btn-fire" onclick="startBattle()">Start Roast Battle 🔥</button>
+      <button class="btn btn-outline" onclick="resetAll()">Change Profile</button>
+    </div>
+  </div>
+
+  <div class="battle-zone" id="battle-zone">
+    <div class="score-bar">
+      <div class="score-item">
+        <div class="s-label">You</div>
+        <div class="s-val you" id="user-score">0</div>
+      </div>
+      <div class="vs-center">
+        <div class="vs-txt">VS</div>
+        <div class="round-pill" id="round-label">Round 1 of 3</div>
+      </div>
+      <div class="score-item">
+        <div class="s-label">Groq AI</div>
+        <div class="s-val ai" id="ai-score">0</div>
+      </div>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="vote-section" id="vote-section">
+      <p>Who got roasted harder? The crowd decides 👇</p>
+      <div class="vote-btns">
+        <button class="vote-btn win" onclick="vote('user')">🏆 My roast won</button>
+        <button class="vote-btn" onclick="vote('tie')">🤝 It's a tie</button>
+        <button class="vote-btn lose" onclick="vote('ai')">💀 AI got me</button>
+      </div>
+    </div>
+
+    <div class="input-section" id="input-section">
+      <div class="input-label" id="input-label">Drop your roast 👇 (Enter to send)</div>
+      <div class="input-row">
+        <textarea id="roast-input" placeholder="Roast the AI back... be savage, be creative!" rows="2"></textarea>
+        <button class="btn btn-fire" id="fire-btn" onclick="sendUserRoast()">Fire 🔥</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="winner-banner" id="winner-banner">
+    <div class="trophy-big" id="w-trophy">🏆</div>
+    <h2 id="w-title">You won!</h2>
+    <div class="final-score">
+      <div class="fs"><div class="fs-val you" id="final-user">0</div><div class="fs-label">Your Score</div></div>
+      <div class="fs"><div class="fs-val ai" id="final-ai">0</div><div class="fs-label">Groq Score</div></div>
+    </div>
+    <p class="sub" id="w-sub"></p>
+    <div class="winner-actions">
+      <button class="btn btn-fire" onclick="startBattle()">Rematch 🔥</button>
+      <button class="btn btn-outline" onclick="resetAll()">New Profile</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const API = 'http://localhost:5000';
+  let profile = null;
+  let round = 1;
+  let userScore = 0;
+  let aiScore = 0;
+  let history = [];
+  const MAX_ROUNDS = 3;
+
+  function formatNum(n) {
+    if (!n && n !== 0) return '—';
+    if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+    if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+    return n.toString();
+  }
+
+  async function scrapeProfile() {
+    const username = document.getElementById('username-input').value.trim().replace('@', '');
+    if (!username) return;
+
+    const btn = document.getElementById('scrape-btn');
+    const err = document.getElementById('scrape-error');
+    err.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Scraping...';
+
+    try {
+      const res = await fetch(`${API}/scrape`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username })
+      });
+      const data = await res.json();
+
+      if (data.error) {
+        err.textContent = '❌ ' + data.error;
+        err.style.display = 'block';
+        return;
+      }
+
+      profile = data;
+      renderProfile(data);
+    } catch (e) {
+      err.textContent = '❌ Cannot connect to backend. Run: python app.py';
+      err.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Load Profile';
+    }
+  }
+
+  function renderProfile(p) {
+    const initials = (p.full_name || p.username || '?')
+      .split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    document.getElementById('avatar-initials').textContent = initials;
+    document.getElementById('profile-name').textContent = p.full_name || p.username;
+    document.getElementById('profile-username').textContent = '@' + p.username;
+    document.getElementById('stat-followers').textContent = formatNum(p.followers);
+    document.getElementById('stat-following').textContent = formatNum(p.following);
+    document.getElementById('stat-posts').textContent = formatNum(p.posts_count);
+    document.getElementById('bio-text').textContent = p.bio || '(No bio — even more to roast)';
+
+    const tagsEl = document.getElementById('hashtags-zone');
+    tagsEl.innerHTML = (p.top_hashtags || []).slice(0, 10)
+      .map(t => `<span class="tag">${t}</span>`).join('');
+
+    document.getElementById('profile-card').style.display = 'block';
+    document.getElementById('winner-banner').style.display = 'none';
+    document.getElementById('battle-zone').style.display = 'none';
+  }
+
+  function addMsg(role, text) {
+    const zone = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    if (role === 'system') {
+      div.innerHTML = `<div class="bubble">${text}</div>`;
+    } else {
+      const avatar = role === 'user' ? '😎' : '🤖';
+      div.innerHTML = `<div class="msg-avatar">${avatar}</div><div class="bubble">${text}</div>`;
+    }
+    zone.appendChild(div);
+    zone.scrollTop = zone.scrollHeight;
+    return div;
+  }
+
+  function addTyping() {
+    const zone = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg ai';
+    div.id = 'typing-indicator';
+    div.innerHTML = `<div class="msg-avatar">🤖</div><div class="bubble"><div class="typing-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+    zone.appendChild(div);
+    zone.scrollTop = zone.scrollHeight;
+  }
+
+  function removeTyping() {
+    document.getElementById('typing-indicator')?.remove();
+  }
+
+  async function startBattle() {
+    round = 1; userScore = 0; aiScore = 0; history = [];
+    document.getElementById('messages').innerHTML = '';
+    document.getElementById('user-score').textContent = '0';
+    document.getElementById('ai-score').textContent = '0';
+    document.getElementById('round-label').textContent = `Round 1 of ${MAX_ROUNDS}`;
+    document.getElementById('vote-section').style.display = 'none';
+    document.getElementById('input-section').style.display = 'none';
+    document.getElementById('winner-banner').style.display = 'none';
+    document.getElementById('profile-card').style.display = 'none';
+    document.getElementById('battle-zone').style.display = 'block';
+
+    addMsg('system', `Groq has scanned @${profile.username}'s entire Instagram. ${profile.followers} followers, ${profile.posts_count} posts — all loaded. Let the battle begin.`);
+    addMsg('ai', `Oh I've seen everything, @${profile.username}. Every caption, every hashtag, every desperate attempt at aesthetic. You first — roast me if you dare. 😈`);
+
+    document.getElementById('input-label').textContent = `Round 1 — Drop your best roast!`;
+    document.getElementById('input-section').style.display = 'block';
+    document.getElementById('fire-btn').disabled = false;
+    setTimeout(() => document.getElementById('roast-input').focus(), 100);
+  }
+
+  async function sendUserRoast() {
+    const input = document.getElementById('roast-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    document.getElementById('fire-btn').disabled = true;
+    document.getElementById('input-section').style.display = 'none';
+
+    addMsg('user', text);
+    history.push({ role: 'user', content: text });
+
+    addTyping();
+
+    try {
+      const res = await fetch(`${API}/roast`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profile, history, user_roast: text })
+      });
+      const data = await res.json();
+      removeTyping();
+      addMsg('ai', data.roast);
+      history.push({ role: 'assistant', content: data.roast });
+    } catch (e) {
+      removeTyping();
+      addMsg('ai', "My roast engine just crashed. Honestly? That says more about your profile than it does about me. 💀");
+    }
+
+    document.getElementById('vote-section').style.display = 'block';
+    document.getElementById('vote-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    document.getElementById('fire-btn').disabled = false;
+  }
+
+  function vote(winner) {
+    document.getElementById('vote-section').style.display = 'none';
+
+    if (winner === 'user') {
+      userScore++;
+      addMsg('system', `Round ${round} → You win. Groq is taking notes for the rematch.`);
+    } else if (winner === 'ai') {
+      aiScore++;
+      addMsg('system', `Round ${round} → Groq wins. Don't worry — not everyone can beat an AI with your entire Instagram history.`);
+    } else {
+      addMsg('system', `Round ${round} → Tie. Rare. Chaotic. Moving on.`);
+    }
+
+    document.getElementById('user-score').textContent = userScore;
+    document.getElementById('ai-score').textContent = aiScore;
+
+    round++;
+
+    if (round > MAX_ROUNDS) {
+      setTimeout(showWinner, 600);
+    } else {
+      document.getElementById('round-label').textContent = `Round ${round} of ${MAX_ROUNDS}`;
+      document.getElementById('input-label').textContent = `Round ${round} — come back harder!`;
+      document.getElementById('input-section').style.display = 'block';
+      setTimeout(() => document.getElementById('roast-input').focus(), 100);
+    }
+  }
+
+  function showWinner() {
+    document.getElementById('battle-zone').style.display = 'none';
+    const banner = document.getElementById('winner-banner');
+
+    document.getElementById('final-user').textContent = userScore;
+    document.getElementById('final-ai').textContent = aiScore;
+
+    if (userScore > aiScore) {
+      document.getElementById('w-trophy').textContent = '🏆';
+      document.getElementById('w-title').textContent = 'You won the roast battle!';
+      document.getElementById('w-sub').textContent = `You out-roasted an AI that had access to every post you ever made. That's either genius or concerning.`;
+    } else if (aiScore > userScore) {
+      document.getElementById('w-trophy').textContent = '🤖';
+      document.getElementById('w-title').textContent = 'Groq wins this round!';
+      document.getElementById('w-sub').textContent = `Don't feel bad. Groq read every caption, every hashtag. It was armed. You weren't.`;
+    } else {
+      document.getElementById('w-trophy').textContent = '🤝';
+      document.getElementById('w-title').textContent = "It's a draw!";
+      document.getElementById('w-sub').textContent = `Equal chaos. Human and AI, perfectly matched in savagery.`;
+    }
+
+    banner.style.display = 'block';
+    banner.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function resetAll() {
+    profile = null;
+    document.getElementById('profile-card').style.display = 'none';
+    document.getElementById('battle-zone').style.display = 'none';
+    document.getElementById('winner-banner').style.display = 'none';
+    document.getElementById('messages').innerHTML = '';
+    document.getElementById('username-input').value = '';
+    document.getElementById('scrape-error').style.display = 'none';
+  }
+
+  document.getElementById('username-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') scrapeProfile();
+  });
+
+  document.addEventListener('keydown', e => {
+    const textarea = document.getElementById('roast-input');
+    if (textarea && document.getElementById('input-section').style.display !== 'none') {
+      if (e.key === 'Enter' && !e.shiftKey && document.activeElement === textarea) {
+        e.preventDefault();
+        sendUserRoast();
+      }
+    }
+  });
+</script>
+</body>
+</html>
